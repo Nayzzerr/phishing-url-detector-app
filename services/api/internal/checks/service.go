@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -20,6 +21,10 @@ const (
 	DefaultRecentLimit = 20
 	MaxRecentLimit     = 100
 )
+
+// storageTimeout ограничивает обращение к истории: при сбое базы ответ
+// приходит за секунды, а проверка адреса не ждёт запись в историю.
+const storageTimeout = 2 * time.Second
 
 // Classifier оценивает адрес моделью (реализация — HTTP-клиент ML-сервиса).
 type Classifier interface {
@@ -59,7 +64,9 @@ func (s *Service) Check(ctx context.Context, rawURL string) (Check, error) {
 	if err != nil {
 		return Check{}, fmt.Errorf("оценка адреса: %w", err)
 	}
-	check, err := s.repo.Save(ctx, verdict)
+	saveCtx, cancel := context.WithTimeout(ctx, storageTimeout)
+	defer cancel()
+	check, err := s.repo.Save(saveCtx, verdict)
 	if err != nil {
 		s.log.WarnContext(ctx, "проверка не сохранена в историю", slog.Any("error", err))
 		return Check{Verdict: verdict}, nil
@@ -68,6 +75,8 @@ func (s *Service) Check(ctx context.Context, rawURL string) (Check, error) {
 }
 
 func (s *Service) Get(ctx context.Context, id uuid.UUID) (Check, error) {
+	ctx, cancel := context.WithTimeout(ctx, storageTimeout)
+	defer cancel()
 	check, err := s.repo.Get(ctx, id)
 	return check, storageError(err)
 }
@@ -80,11 +89,15 @@ func (s *Service) Recent(ctx context.Context, limit int) ([]Check, error) {
 	case limit > MaxRecentLimit:
 		limit = MaxRecentLimit
 	}
+	ctx, cancel := context.WithTimeout(ctx, storageTimeout)
+	defer cancel()
 	items, err := s.repo.Recent(ctx, limit)
 	return items, storageError(err)
 }
 
 func (s *Service) Stats(ctx context.Context) (Stats, error) {
+	ctx, cancel := context.WithTimeout(ctx, storageTimeout)
+	defer cancel()
 	stats, err := s.repo.Stats(ctx)
 	return stats, storageError(err)
 }

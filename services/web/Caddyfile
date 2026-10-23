@@ -25,7 +25,19 @@
 		request_body {
 			max_size 16KB
 		}
-		reverse_proxy api:8080
+		reverse_proxy api:8080 {
+			# пока контейнер api перезапускается (обновление версии), подключение
+			# повторяется до 10 секунд вместо мгновенной ошибки 502
+			lb_try_duration 10s
+			lb_try_interval 250ms
+			transport http {
+				dial_timeout 2s
+				# API отвечает не дольше ~16 с даже при повторах запроса к модели
+				response_header_timeout 30s
+				# меньше IdleTimeout сервера API (60 с): соединение не закроется посреди запроса
+				keepalive 30s
+			}
+		}
 	}
 
 	# Статические файлы интерфейса

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"time"
@@ -19,6 +20,7 @@ const (
 	maxResponseBytes = 1 << 20 // ответ модели — несколько килобайт; больше — ошибка
 	attempts         = 3       // оценка идемпотентна, поэтому временные сбои можно повторить
 	retryDelay       = 150 * time.Millisecond
+	dialTimeout      = time.Second
 )
 
 // Client обращается к ML-сервису по HTTP.
@@ -33,7 +35,13 @@ func New(baseURL string, timeout time.Duration) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("адрес ML-сервиса: %w", err)
 	}
-	return &Client{base: base, http: &http.Client{Timeout: timeout}}, nil
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	// Остановленный контейнер должен давать быстрый отказ: на поиск имени
+	// и установку соединения — не больше секунды, а не весь таймаут попытки.
+	transport.DialContext = (&net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second}).DialContext
+	// По умолчанию переиспользуются только 2 соединения; под нагрузкой это лишние подключения.
+	transport.MaxIdleConnsPerHost = 32
+	return &Client{base: base, http: &http.Client{Timeout: timeout, Transport: transport}}, nil
 }
 
 type predictResponse struct {

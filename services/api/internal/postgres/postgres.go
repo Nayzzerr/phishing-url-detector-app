@@ -27,6 +27,8 @@ func Connect(ctx context.Context, databaseURL string, log *slog.Logger) (*pgxpoo
 	}
 	cfg.MaxConns = 10
 	cfg.MaxConnIdleTime = 5 * time.Minute
+	// при недоступной базе запрос к истории быстро получает ошибку, а не ждёт
+	cfg.ConnConfig.ConnectTimeout = 2 * time.Second
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("пул соединений: %w", err)
