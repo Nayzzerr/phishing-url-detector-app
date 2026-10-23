@@ -1,0 +1,4 @@
+# Единые переводы строк LF: скрипты и конфигурации запускаются в Linux-контейнерах
+* text=auto eol=lf
+*.png binary
+*.svg text eol=lf

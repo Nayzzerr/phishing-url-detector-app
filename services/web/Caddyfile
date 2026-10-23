@@ -1,0 +1,42 @@
+# Веб-сервер и обратный прокси.
+# SITE_ADDRESS — доменное имя сервиса: для него Caddy сам получает и продлевает
+# сертификат Let's Encrypt (HTTPS). Без него сайт работает по HTTP на :80 (локально).
+{
+	admin off
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Заголовки безопасности: страница грузит скрипты, стили и данные только со своего домена
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	# REST API — во внутреннюю сеть к сервису api
+	handle /api/* {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy api:8080
+	}
+
+	# Статические файлы интерфейса
+	handle {
+		root * /srv
+		header /assets/* Cache-Control "public, max-age=3600"
+		file_server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

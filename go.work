@@ -1,0 +1,4 @@
+// Рабочая область Go для IDE: модуль API живёт в services/api.
+go 1.27
+
+use ./services/api

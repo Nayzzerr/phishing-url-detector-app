@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка ссылок на фишинг</title>
+  <meta name="description" content="Оценка интернет-адреса моделью машинного обучения: похож ли он на фишинговый.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <script type="module" src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>Проверка ссылки на фишинг</h1>
+      <p class="lead">
+        Модель машинного обучения оценивает адрес по его тексту. Сам сайт при этом не открывается,
+        поэтому проверять можно и подозрительные ссылки.
+      </p>
+      <form id="check-form" class="check-form" novalidate>
+        <label class="visually-hidden" for="url-input">Адрес для проверки</label>
+        <input id="url-input" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+               maxlength="2048" placeholder="Например, http://paypa1-login-secure.com/verify" required>
+        <button id="check-button" type="submit">Проверить</button>
+      </form>
+      <p class="examples">
+        Примеры:
+        <button type="button" class="link" data-example="http://paypa1-login-secure.com/verify">paypa1-login-secure.com</button>
+        <button type="button" class="link" data-example="https://www.wikipedia.org/wiki/URL">wikipedia.org</button>
+        <button type="button" class="link" data-example="http://secure-update-account.xyz/signin">secure-update-account.xyz</button>
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="error" class="card card--error" role="alert" hidden></section>
+
+    <section id="result" class="card result" aria-live="polite" hidden>
+      <div class="result__head">
+        <span id="verdict" class="verdict"></span>
+        <span id="result-host" class="mono result__host"></span>
+      </div>
+      <div class="score">
+        <div class="score__bar" aria-hidden="true">
+          <span id="score-fill" class="score__fill"></span>
+          <span id="score-threshold" class="score__threshold" title="Рабочий порог модели"></span>
+        </div>
+        <p id="score-text" class="score__text"></p>
+      </div>
+      <div class="result__lists">
+        <div>
+          <h3>Что повлияло на решение</h3>
+          <ul id="reasons" class="list"></ul>
+        </div>
+        <div>
+          <h3>На что ещё обратить внимание</h3>
+          <ul id="indicators" class="list list--warning"></ul>
+        </div>
+      </div>
+      <p class="muted small">
+        Модель оценивает только имя хоста — часть адреса до первой косой черты. Путь, параметры и
+        содержимое страницы в оценку не входят. Результат — подсказка, а не гарантия.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Последние проверки</h2>
+        <p id="stats" class="muted small"></p>
+      </div>
+      <div class="table-wrap">
+        <table class="history">
+          <thead>
+            <tr><th>Хост</th><th>Решение</th><th class="num">Оценка</th><th>Когда</th></tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+      <p id="history-empty" class="muted small" hidden>Проверок пока нет — попробуйте любой адрес.</p>
+    </section>
+
+    <section class="card about">
+      <h2>О модели</h2>
+      <p>
+        Ансамбль из трёх моделей — логистической регрессии по символьным фрагментам, градиентного
+        бустинга LightGBM по 31 лексическому признаку и символьной свёрточной нейронной сети — обучен
+        на наборе PhiUSIIL. Адрес приводится к единой записи имени хоста, поэтому схема, «www» и путь
+        на оценку не влияют.
+      </p>
+      <dl id="model-info" class="facts"></dl>
+      <p class="small">
+        <a href="https://github.com/Nayzzerr/phishing-url-detector" rel="noopener" target="_blank">Модель и эксперименты</a> ·
+        <a href="https://colab.research.google.com/github/Nayzzerr/phishing-url-detector/blob/main/notebooks/colab_demo.ipynb" rel="noopener" target="_blank">Демонстрация в Google Colab</a> ·
+        <a href="https://github.com/Nayzzerr/phishing-url-detector-app" rel="noopener" target="_blank">Исходный код сервиса</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container small muted">
+      Курсовая работа по дисциплинам «Облачные инфраструктуры и сервисы» и «Машинное обучение».
+      А. Е. Соболева, СПбПУ, 2026.
+    </div>
+  </footer>
+</body>
+</html>

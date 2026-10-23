@@ -1,0 +1,12 @@
+{
+  "name": "phishing-url-detector-web",
+  "private": true,
+  "description": "Веб-интерфейс: статические файлы без сборки; npm нужен только для тестов",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}

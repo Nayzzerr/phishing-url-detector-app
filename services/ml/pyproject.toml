@@ -1,0 +1,64 @@
+[project]
+name = "ml-service"
+version = "1.0.0"
+description = "ML-сервис: оценка URL моделью phishdet по HTTP"
+readme = "README.md"
+license = "MIT"
+# Модель обучена и проверена на Python 3.12 — та же версия в образе и в CI
+requires-python = "==3.12.*"
+dependencies = [
+    "fastapi>=0.161,<1",
+    "uvicorn>=0.54",
+    "pydantic-settings>=2.16",
+    # Пакет модели из курсовой по МО: разбор URL, признаки и Predictor
+    "phishdet",
+    # Версия, с которой обучена модель; сборка только для CPU
+    "torch==2.14.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1",
+    "httpx2>=2.16",  # HTTP-клиент для TestClient (рекомендация Starlette 1.x)
+    "ruff>=0.17",
+    "mypy>=2.4",
+]
+
+[tool.uv.sources]
+phishdet = { git = "https://github.com/Nayzzerr/phishing-url-detector", tag = "v1.0.0" }
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "RUF", "PTH", "S", "ASYNC"]
+ignore = [
+    "RUF001",  # кириллица в строках — намеренно (сообщения на русском)
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # assert в тестах — норма pytest
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["model: тест загружает настоящий артефакт модели (нужен ML_ARTIFACT_DIR)"]

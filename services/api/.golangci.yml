@@ -1,0 +1,32 @@
+version: "2"
+
+linters:
+  enable:
+    - bodyclose     # тело HTTP-ответа закрывается
+    - errorlint     # ошибки сравниваются через errors.Is/As
+    - gosec         # типовые уязвимости
+    - misspell
+    - nilerr
+    - noctx         # HTTP-запросы с context
+    - revive
+    - sqlclosecheck
+    - unconvert
+    - usestdlibvars
+  settings:
+    revive:
+      rules:
+        - name: exported
+          disabled: true # комментарии к экспортируемым именам — по смыслу, не по шаблону
+  exclusions:
+    presets: [comments, std-error-handling]
+    rules:
+      - path: _test\.go
+        linters: [gosec, noctx, bodyclose]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes: [github.com/Nayzzerr/phishing-url-detector-app]
