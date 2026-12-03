@@ -14,6 +14,8 @@ dependencies = [
     "phishdet",
     # Версия, с которой обучена модель; сборка только для CPU
     "torch==2.14.1",
+    # numpy 2.2.6: проверенная версия для старых CPU сервера (только SSE2/SSE3, без AVX)
+    "numpy==2.2.6",
 ]
 
 [dependency-groups]
