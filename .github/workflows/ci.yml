@@ -55,7 +55,7 @@ jobs:
         working-directory: services/ml
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "0.13.5"
           enable-cache: true
